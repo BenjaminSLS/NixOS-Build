@@ -2,11 +2,6 @@ import subprocess
 
 from pathlib import Path
 
-repos = {
-    "public": "git@github.com:BenjaminSLS/NixOS-Public.git",
-    "private": "git@github.com:BenjaminSLS/NixOS-Private.git"
-}
-
 choices = {
     "username": ("username", "set your preferred username"),
     "hostname": ("hostname", "set your preferred hostname"),
@@ -14,15 +9,20 @@ choices = {
     "locale": ("en_US.UTF-8", "set your locale")
 }
 
-directory = input("Set a name for your systems directory: ").strip() or "System_Files"
+repo = "git@github.com:BenjaminSLS/NixOS.git"
+
+directory = input("Set a name for your systems directory: ").strip()
+directory = directory or "System_Files"
+
+if directory in {".", ".."} or Path(directory).name != directory:
+    raise SystemExit("Enter a directory name, not a path")
 
 base = Path.home() / directory
-base.mkdir(parents=True, exist_ok=True)
 
-for name, url in repos.items():
-    target = base / name
-    if not target.exists():
-        subprocess.run(["git", "clone", url, str(target)], check=True)
+if base.exists() or base.is_symlink():
+    raise SystemExit(f"{base} already exists. Choose a new directory name.")
+
+subprocess.run(["git", "clone", repo, str(base)], check=True)
 
 lines = ["{"]
 
@@ -36,6 +36,7 @@ for key, (default, comment) in choices.items():
 lines.append("}")
 
 output = base / "private" / "personal.nix"
+output.parent.mkdir(exist_ok=True)
 output.write_text("\n".join(lines) + "\n")
 
 print(f"Wrote {output}")
