@@ -58,6 +58,17 @@ def main():
             print("Successful build.  Activating teh configuration files...", flush=True)
             subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
 
+            if confirm_prompt("Remove result and hide README.md, LICENSE, and screenshots/"):
+                result = base / "result"
+                if result.is_symlink():
+                    result.unlink()
+
+                subprocess.run(
+                    ["git", "sparse-checkout", "set", "--no-cone", "/*", "!/README.md", "!/LICENSE", "!/screenshots/"],
+                    cwd=base,
+                    check=True,
+                )
+
             if confirm_prompt("Reboot now?"):
                 subprocess.run(["sudo", "systemctl", "reboot"], check=True)
 
