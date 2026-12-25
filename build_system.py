@@ -7,17 +7,22 @@ repos = {
     "private": "git@github.com:BenjaminSLS/NixOS-Private.git"
 }
 
-for name, url in repos.items():
-    if not Path(name).exists():
-        subprocess.run(["git", "clone", url, name], check=True)
-
-
 choices = {
-    "username": ("username", "set your prefered username: "),
-    "hostname": ("hostname", "set your prefered hostname: "),
-    "timezone": ("Region/City", "set your timezone: "),
-    "locale": ("en_US.UTF-8", "set your locale: ")
+    "username": ("username", "set your preferred username"),
+    "hostname": ("hostname", "set your preferred hostname"),
+    "timezone": ("Region/City", "set your timezone"),
+    "locale": ("en_US.UTF-8", "set your locale")
 }
+
+directory = input("Set a name for your systems directory: ").strip() or "System_Files"
+
+base = Path.home() / directory
+base.mkdir(parents=True, exist_ok=True)
+
+for name, url in repos.items():
+    target = base / name
+    if not target.exists():
+        subprocess.run(["git", "clone", url, str(target)], check=True)
 
 lines = ["{"]
 
@@ -30,5 +35,7 @@ for key, (default, comment) in choices.items():
 
 lines.append("}")
 
-Path("private/personal.nix").write_text("\n".join(lines) + "\n")
-print("Wrote personal.nix")
+output = base / "private" / "personal.nix"
+output.write_text("\n".join(lines) + "\n")
+
+print(f"Wrote {output}")
