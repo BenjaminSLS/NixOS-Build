@@ -11,32 +11,62 @@ choices = {
 
 repo = "git@github.com:BenjaminSLS/NixOS.git"
 
-directory = input("Set a name for your systems directory: ").strip()
-directory = directory or "System_Files"
+def confirm_prompt(prompt):
+    return input(f"{prompt} [y/N]: ").strip().lower() == "y"
 
-if directory in {".", ".."} or Path(directory).name != directory:
-    raise SystemExit("Enter a directory name, not a path")
 
-base = Path.home() / directory
+def main():
+    directory = input("Set a name for your systems directory: ").strip()
+    directory = directory or "System_Files"
 
-if base.exists() or base.is_symlink():
-    raise SystemExit(f"{base} already exists. Choose a new directory name.")
+    if directory in {".", ".."} or Path(directory).name != directory:
+        raise SystemExit("Enter a directory name, not a path")
 
-subprocess.run(["git", "clone", repo, str(base)], check=True)
+    base = Path.home() / directory
+    if base.exists() or base.is_symlink():
+        raise SystemExit(f"{base} already exists. Choose a new directory name.")
 
-lines = ["{"]
+    subprocess.run(["git", "clone", repo, str(base)], check=True)
 
-for key, (default, comment) in choices.items():
-    value = input(f"{comment} [{default}]: ").strip() or default
+    values = {}
+    lines = ["{"]
+    for key, (default, comment) in choices.items():
+        value = input(f"{comment} [{default}]: ").strip() or default
+        values[key] = value
+        value = value.replace("\\", "\\\\").replace('"', '\\"').replace("${", "\\${")
+        entry = f'{key} = "{value}";'
+        lines.append(f"  {entry:<26} # {comment}")
+    lines.append("}")
 
-    value = value.replace("\\", "\\\\").replace('"', '\\"').replace("${", "\\${")
-    entry = f'{key} = "{value}";'
-    lines.append(f"  {entry:<26} # {comment}")
+    output = base / "private" / "personal.nix"
+    output.parent.mkdir(exist_ok=True)
+    output.write_text("\n".join(lines) + "\n")
+    print(f"Wrote {output}")
 
-lines.append("}")
+    if confirm_prompt("Move hardware configirstion?"):
+        hardware = base / "private" / "system" / "hardware-configuration.nix"
+        hardware.parent.mkdir(parents=True, exist_ok=True)
 
-output = base / "private" / "personal.nix"
-output.parent.mkdir(exist_ok=True)
-output.write_text("\n".join(lines) + "\n")
+        subprocess.run(["cp", "/etc/nixos/hardware-configuration.nix", str(hardware)], check=True)
 
-print(f"Wrote {output}")
+        if confirm_prompt("Build and activate your NixOS configuration?"):
+            flake = f".#{values['hostname']}"
+
+            print(f"Building {flake}...", flush=True)
+            subprocess.run(["sudo", "nixos-rebuild", "build", "--flake", flake], cwd=base, check=True)
+
+            print("Successful build.  Activating teh configuration files...", flush=True)
+            subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
+
+            if confirm_prompt("Reboot now?"):
+                subprocess.run(["sudo", "systemctl", "reboot"], check=True)
+
+    print("Done!")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        command = " ".join(error.cmd)
+        raise SystemExit(f"Command failed (exit {error.returncode}): {command}") from None
