@@ -43,7 +43,7 @@ def main():
     output.write_text("\n".join(lines) + "\n")
     print(f"Wrote {output}")
 
-    if confirm_prompt("Move hardware configirstion?"):
+    if confirm_prompt("Move your hardware configuration?"):
         hardware = base / "private" / "system" / "hardware-configuration.nix"
         hardware.parent.mkdir(parents=True, exist_ok=True)
 
