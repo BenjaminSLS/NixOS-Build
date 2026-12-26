@@ -2,25 +2,25 @@
 ## Description
 Pull and Build your NixOS system with a Python program.
 
-## Download the 'build_system.py' script or clone the repository
+## Download the 'system_builder.py' script or clone the repository
 
 ### Clone
 
 '''bash
 git pull https://github.com/BenjaminSLS/NixOS-Build.git
 
-cd NixOS=Build
+cd NixOS-Build
 
-python build_system.py
+python system_builder.py
 '''
 
 ### Download
 
-Download 'build_system.py'
+Download 'system_builder.py'
 '''
 cd ~/Download
 
-python build_system.py
+python system_builder.py
 '''
 
 ## Set your prefered settings
@@ -29,6 +29,6 @@ Your done!
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GPL — see the [LICENSE](LICENSE) file for details.
 
 Copyright (c) 2026- Benjamin (Ben) LaShell

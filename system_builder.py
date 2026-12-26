@@ -17,7 +17,7 @@ def confirm_prompt(prompt):
 
 def main():
     directory = input("Set a name for your systems directory: ").strip()
-    directory = directory or "System_Files"
+    directory = directory or "SystemFiles"
 
     if directory in {".", ".."} or Path(directory).name != directory:
         raise SystemExit("Enter a directory name, not a path")
