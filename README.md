@@ -17,13 +17,14 @@ python system_builder.py
 ### Download
 
 Download 'system_builder.py'
+
 ```bash
 cd ~/Download
 
 python system_builder.py
 ```
 
-## Set your prefered settings
+Enter your directory name and prefered settings.
 
 Your done!
 
