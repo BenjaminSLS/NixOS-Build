@@ -6,22 +6,21 @@ Pull and Build your NixOS system with a Python program.
 
 ### Clone
 
-'''bash
+```bash
 git pull https://github.com/BenjaminSLS/NixOS-Build.git
 
 cd NixOS-Build
 
 python system_builder.py
-'''
+```
 
 ### Download
 
 Download 'system_builder.py'
-'''
+```bash
 cd ~/Download
 
-python system_builder.py
-'''
+python system_builder.py```
 
 ## Set your prefered settings
 
