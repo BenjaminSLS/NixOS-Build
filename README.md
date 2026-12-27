@@ -1,6 +1,6 @@
 # NixOS-Build Python Program
 ## Description
-Pull and Build your NixOS system with a Python program.
+Clone and Build your NixOS system with a Python program.
 
 ## Download the 'system_builder.py' script or clone the repository
 
