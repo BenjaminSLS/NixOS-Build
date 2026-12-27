@@ -11,6 +11,7 @@ choices = {
 
 repo = "git@github.com:BenjaminSLS/NixOS.git"
 
+
 def confirm_prompt(prompt):
     return input(f"{prompt} [y/N]: ").strip().lower() == "y"
 
@@ -76,7 +77,7 @@ def installation():
 
 
 def updater():
-    pass
+    print("NixOS Updater", "Not currently available.")
 
 
 def main():

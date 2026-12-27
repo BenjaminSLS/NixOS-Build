@@ -1,5 +1,5 @@
 {
-  description = "Interactive installer for my NixOS system";
+  description = "An interactive installer for my NixOS system base.";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -11,15 +11,16 @@
         (system: f (nixpkgs.legacyPackages.${system}));
 
       systemBuilder = pkgs: pkgs.writers.writePython3Bin "system-builder" {
-        libraries = [ ];                       # your script is stdlib-only
+        libraries = (p: [ ]);                # stdlib only, but see note below
         flakeIgnore = [ "E501" "E262" "E265" "W291" "W293" ];
         makeWrapperArgs = [
-          "--prefix" "PATH" ":" (pkgs.lib.makeBinPath [
+          "--prefix" "PATH" ":"
+          (pkgs.lib.makeBinPath [
             pkgs.git
             pkgs.coreutils
             pkgs.sudo
             pkgs.systemd
-          ]);
+          ])
         ];
       } (builtins.readFile ./system_builder.py);
     in
