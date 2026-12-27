@@ -32,9 +32,7 @@ NixOS-Build           # The NixOS build directory
 
 ```bash
 git clone https://github.com/BenjaminSLS/NixOS-Build.git
-
 cd NixOS-Build
-
 nix run .
 ```
 
