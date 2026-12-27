@@ -1,11 +1,35 @@
-# NixOS-Build Python Program
-## Description
-Start your NixOS journey off with a blast!
+# NixOS-Build
 
-A Python program that allows you to clone my NixOS system, enter a little bit of personal information, and then have system configuration and home manager files all contained within a flake.nix file just waiting for you to take a stab at and see what happens when you do.
-## Clone the repository
+An interactive Python wizard that bootstraps my NixOS system flake on a freshly installed system.  It clones the configuration, asks four questions, writes the provided answers to `private/personal.nix`, copies the machine's generated hardware configuration, and optionally builds, activates, and reboots your new system.
 
-### Clone
+## Requirements
+
+- NixOS (the wizard calls `nixos-rebuild`)
+- flakes enabled (`nix.settings.experimental-features = [ "nix-command" "flakes" ]`)
+- network access to the system flake being cloned (the default points at
+  `https://github.com/BenjaminSLS/NixOS.git`, which is private — enter your
+  own repository URL at the prompt to bootstrap a different flake)
+- Python is **not** required - the flake supplies the interpreter
+
+## Screenshots
+
+![Screenshot 01](./screenshots/screenshot_01.png)
+![Screenshot 02](./screenshots/screenshot_02.png)
+
+## Layout
+
+```text
+NixOS-Build           # The NixOS build directory
+├── LICENSE           # All License information
+├── README.md         # README.md file (This)
+├── flake.lock        # flake.lock file used for storing current flake state
+├── flake.nix         # flake.nix program used to activate system-builder.py
+├── screenshots/      # The directory in which the screenshots are stored 
+└── system_builder.py # Python program
+```
+
+## Run it
+
 ```bash
 git clone https://github.com/BenjaminSLS/NixOS-Build.git
 
@@ -14,33 +38,23 @@ cd NixOS-Build
 nix run .
 ```
 
-Enter your directory name and prefered settings.
+## Important
 
-You are done!
+- Your new NixOS system may take a long time to rebuild
+- If you do not have a stable internet connection or the time to wait for your system to update then decline the system rebuild prompt
+- Wait and then rebuild manually once you have a stable connection and/or the time to wait
+- Do not close the terminal as your system is rebuilding as it will terminate the process
 
-### Important
-The first time you rebuild your system after a large change will in file contents or structure typically takes a long time thanks to the nature of the system.
+## Rebuild manually
 
-If you do not currently have a stable internet connection or cannot wait a long time simply skip the rebuild step and rebuild from the terminal once you can.
-
-System rebuild commands
-
-1. *Build without switching*
-*(Often used as a safetey net for large system changes)*
 ```bash
-cd ~/"Directory Name"
-
-sudo nixos-rebuild build --flake .#"hostname"
-```
-2. *Build and switch*
-*(Often used after #1)*
-```bash
-cd ~/"Directory Name"
-
-sudo nixos-rebuild switch --flake .#"hostname"
+cd ~/SystemFiles                             # Or your chosen directory name
+nixos-rebuild build --flake .#HOSTNAME       # Replace HOSTNAME with your chosen hostname
+sudo nixos-rebuild switch --flake .#HOSTNAME # Replace HOSTNAME with your chosen hostname
 ```
 
 ## License
-This project is licensed under the GPL — see the [LICENSE](LICENSE) file for details.
+
+This project is licensed under the GPL-only — see [LICENSE](LICENSE).
 
 Copyright (c) 2026- Benjamin (Ben) LaShell

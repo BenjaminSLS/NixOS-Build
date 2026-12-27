@@ -11,15 +11,13 @@
         (system: f (nixpkgs.legacyPackages.${system}));
 
       systemBuilder = pkgs: pkgs.writers.writePython3Bin "system-builder" {
-        libraries = (p: [ ]);                # stdlib only, but see note below
+        libraries = (p: [ ]);
         flakeIgnore = [ "E501" "E262" "E265" "W291" "W293" ];
         makeWrapperArgs = [
           "--prefix" "PATH" ":"
           (pkgs.lib.makeBinPath [
             pkgs.git
             pkgs.coreutils
-            pkgs.sudo
-            pkgs.systemd
           ])
         ];
       } (builtins.readFile ./system_builder.py);

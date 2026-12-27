@@ -1,19 +1,25 @@
 import subprocess
+import sys
 
 from pathlib import Path
 
 choices = {
     "username": ("username", "set your preferred username"),
     "hostname": ("hostname", "set your preferred hostname"),
-    "timezone": ("Region/City", "set your timezone"),
+    "timezone": ("Europe/London", "set your timezone"),
     "locale": ("en_US.UTF-8", "set your locale")
 }
 
-repo = "git@github.com:BenjaminSLS/NixOS.git"
+repo = "https://github.com/BenjaminSLS/NixOS.git"
 
 
 def confirm_prompt(prompt):
-    return input(f"{prompt} [y/N]: ").strip().lower() == "y"
+    return input(f"{prompt} [y/N]: ").strip().lower() in {"y", "yes"}
+
+
+def clone(base: Path) -> None:
+    url = input(f"Repository URL [{repo}]: ").strip() or repo
+    subprocess.run(["git", "clone", url, str(base)], check=True)
 
 
 def installation():
@@ -27,7 +33,7 @@ def installation():
     if base.exists() or base.is_symlink():
         raise SystemExit(f"{base} already exists. Choose a new directory name.")
 
-    subprocess.run(["git", "clone", repo, str(base)], check=True)
+    clone(base)
 
     values = {}
     lines = ["{"]
@@ -40,15 +46,11 @@ def installation():
     lines.append("}")
 
     output = base / "private" / "personal.nix"
-    output.parent.mkdir(exist_ok=True)
-    output.write_text("\n".join(lines) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {output}")
 
-    if confirm_prompt("Remove result and hide README.md, LICENSE, and screenshots/"):
-        result = base / "result"
-        if result.is_symlink():
-            result.unlink()
-
+    if confirm_prompt("Hide README.md, LICENSE, and screenshots/"):
         subprocess.run(
             ["git", "sparse-checkout", "set", "--no-cone", "/*", "!/README.md", "!/LICENSE", "!/screenshots/"],
             cwd=base,
@@ -61,27 +63,23 @@ def installation():
 
         subprocess.run(["cp", "/etc/nixos/hardware-configuration.nix", str(hardware)], check=True)
 
-        if confirm_prompt("Build and activate your NixOS configuration?"):
-            flake = f".#{values['hostname']}"
+    if confirm_prompt("Build and activate your NixOS configuration?"):
+        flake = f".#{values['hostname']}"
 
-            print(f"Building {flake}...", flush=True)
-            subprocess.run(["sudo", "nixos-rebuild", "build", "--flake", flake], cwd=base, check=True)
+        print(f"Building {flake}...", flush=True)
+        subprocess.run(["nixos-rebuild", "build", "--flake", flake], cwd=base, check=True)
 
-            print("Successful build.  Activating teh configuration files...", flush=True)
-            subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
+        print("Successful build.  Activating the configuration...", flush=True)
+        subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
 
-            if confirm_prompt("Reboot now?"):
-                subprocess.run(["sudo", "systemctl", "reboot"], check=True)
+        if confirm_prompt("Reboot now?"):
+            subprocess.run(["sudo", "systemctl", "reboot"], check=True)
 
     print("Done!")
 
 
-def updater():
-    print("NixOS Updater", "Not currently available.")
-
-
 def main():
-    actions = ["install", "update", "exit"]
+    actions = ["install", "exit"]
 
     for i, action in enumerate(actions, start=1):
         print(f"{i}. {action.capitalize()}")
@@ -96,12 +94,8 @@ def main():
                 action_choice = actions[index]
 
         if action_choice == "install":
-            print("NixOS installer")
             installation()
             break
-        elif action_choice == "update":
-            updater()
-            #break
         elif action_choice == "exit":
             print("Exited system_builder.py")
             break
@@ -112,6 +106,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except KeyboardInterrupt:
+        print("\nInterrupted", file=sys.stderr)
+        raise SystemExit(130) from None
     except subprocess.CalledProcessError as error:
         command = " ".join(error.cmd)
         raise SystemExit(f"Command failed (exit {error.returncode}): {command}") from None
