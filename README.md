@@ -20,7 +20,8 @@ Download 'system_builder.py'
 ```bash
 cd ~/Download
 
-python system_builder.py```
+python system_builder.py
+```
 
 ## Set your prefered settings
 
