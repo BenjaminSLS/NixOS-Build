@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import shutil
 
 from pathlib import Path
 
@@ -50,12 +51,10 @@ def installation():
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {output}")
 
-    if confirm_prompt("Hide README.md, LICENSE, and screenshots/"):
-        subprocess.run(
-            ["git", "sparse-checkout", "set", "--no-cone", "/*", "!/README.md", "!/LICENSE", "!/screenshots/"],
-            cwd=base,
-            check=True,
-        )
+    if confirm_prompt("Hide README.md, LICENSE, and screenshots/ in the clone?"):
+        for name in ("README.md", "LICENSE"):
+            (base / name).unlink(missing_ok=True)
+        shutil.rmtree(base / "screenshots", ignore_errors=True)    
 
     if confirm_prompt("Move your hardware configuration?"):
         hardware = base / "private" / "system" / "hardware-configuration.nix"

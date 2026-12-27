@@ -23,7 +23,7 @@ NixOS-Build           # The NixOS build directory
 ├── LICENSE           # All License information
 ├── README.md         # README.md file (This)
 ├── flake.lock        # flake.lock file used for storing current flake state
-├── flake.nix         # flake.nix program used to activate system-builder.py
+├── flake.nix         # flake.nix program used to package `system_builder.py`
 ├── screenshots/      # The directory in which the screenshots are stored 
 └── system_builder.py # Python program
 ```
@@ -55,6 +55,6 @@ sudo nixos-rebuild switch --flake .#HOSTNAME # Replace HOSTNAME with your chosen
 
 ## License
 
-This project is licensed under the GPL-only — see [LICENSE](LICENSE).
+This project is licensed under the GNU General Public License v2.0 only (GPL-2.0-only) — see [LICENSE](LICENSE).
 
 Copyright (c) 2026- Benjamin (Ben) LaShell
