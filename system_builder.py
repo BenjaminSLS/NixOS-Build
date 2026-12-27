@@ -100,7 +100,6 @@ def main():
             installation()
             break
         elif action_choice == "update":
-            print("NixOS updater", f"Not currently available.")
             updater()
             #break
         elif action_choice == "exit":
