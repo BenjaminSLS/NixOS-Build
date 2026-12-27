@@ -85,23 +85,28 @@ def main():
     for i, action in enumerate(actions, start=1):
         print(f"{i}. {action.capitalize()}")
 
-    action_choice = input("What do you want to do?: ").strip().lower()
+    while True:
+        action_choice = input("What do you want to do?: ").strip().lower()
 
-    if action_choice.isdecimal():
-        index = int(action_choice) - 1
+        if action_choice.isdecimal():
+            index = int(action_choice) - 1
 
-        if 0 <= index < len(actions):
-            action_choice = actions[index]
+            if 0 <= index < len(actions):
+                action_choice = actions[index]
 
-    if action_choice == "install":
-        print("NixOS installer")
-        installation()
-    elif action_choice == "update":
-        print("NixOS updater", f"Not currently available.")
-    elif action_choice == "exit":
-        print("Exited system_builder.py")
-    else:
-        print(f"{action_choice} is not an option. Try again.")
+        if action_choice == "install":
+            print("NixOS installer")
+            installation()
+            break
+        elif action_choice == "update":
+            print("NixOS updater", f"Not currently available.")
+            updater()
+            #break
+        elif action_choice == "exit":
+            print("Exited system_builder.py")
+            break
+        else:
+            print(f"{action_choice} is not an option. Try again.")
 
 
 if __name__ == "__main__":
