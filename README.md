@@ -53,6 +53,6 @@ sudo nixos-rebuild switch --flake .#HOSTNAME # Replace HOSTNAME with your chosen
 
 ## License
 
-This project is licensed under the GNU General Public License v2.0 only (GPL-2.0-only) — see [LICENSE](LICENSE).
+This project is licensed under the GNU General Public License v3.0 only (GPL-3.0-only) — see [LICENSE](LICENSE).
 
 Copyright (c) 2026- Benjamin (Ben) LaShell
