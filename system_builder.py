@@ -51,28 +51,57 @@ def installation():
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {output}")
 
+    subprocess.run(["nix", "flake", "update"], check=True)
+
     if confirm_prompt("Hide README.md, LICENSE, and screenshots/ in the clone?"):
         for name in ("README.md", "LICENSE"):
             (base / name).unlink(missing_ok=True)
         shutil.rmtree(base / "screenshots", ignore_errors=True)    
 
-    if confirm_prompt("Move your hardware configuration?"):
+    print("The current hardware-configuration.nix file is a placeholder.")
+    if confirm_prompt("Move your hardware configuration from /etc/nixos?"):
         hardware = base / "private" / "system" / "hardware-configuration.nix"
         hardware.parent.mkdir(parents=True, exist_ok=True)
 
         subprocess.run(["cp", "/etc/nixos/hardware-configuration.nix", str(hardware)], check=True)
 
-    if confirm_prompt("Build and activate your NixOS configuration?"):
-        flake = f".#{values['hostname']}"
+        if confirm_prompt("Build and activate your NixOS configuration?"):
+            flake = f".#{values['hostname']}"
 
-        print(f"Building {flake}...", flush=True)
-        subprocess.run(["nixos-rebuild", "build", "--flake", flake], cwd=base, check=True)
+            if confirm_prompt("Limit cores and jobs?"):
+                cores = 1
+                jobs = 1
 
-        print("Successful build.  Activating the configuration...", flush=True)
-        subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
+                while True:
+                    cores = input("How many cores do you want to use? (1): ").strip()
 
-        if confirm_prompt("Reboot now?"):
-            subprocess.run(["sudo", "systemctl", "reboot"], check=True)
+                    if cores == cores(int):
+                        break
+                    else:
+                        print(f"{cores} is not an available option.")
+
+                while True:
+                    jobs = input("How many jobs do you want to run at the same time? (1):").strip()
+
+                    if jobs == int(jobs):
+                        break
+                    else:
+                        print(f"{jobs} is not an available option.")
+
+                print(f"Building {flake}...", flush=True)
+                subprocess.run(["nixos-rebuild", "build", "--flake", flake, "--option", int(cores), "--option", int(jobs)], cwd=base, check=True)
+
+                print("Successful build.  Activating the configuration...", flush=True)
+                subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake, "--option", int(cores), "--option", int(jobs)], cwd=base, check=True)
+            else:
+                print(f"Building {flake}...", flush=True)
+                subprocess.run(["nixos-rebuild", "build", "--flake", flake], cwd=base, check=True)
+
+                print("Successful build.  Activating the configuration...", flush=True)
+                subprocess.run(["sudo", "nixos-rebuild", "switch", "--flake", flake], cwd=base, check=True)
+            
+            if confirm_prompt("Reboot now?"):
+                subprocess.run(["sudo", "systemctl", "reboot"], check=True)
 
     print("Done!")
 
